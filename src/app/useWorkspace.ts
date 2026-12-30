@@ -23,11 +23,13 @@ export function useWorkspace() {
     const id = setTimeout(() => setUndo(null), 5500)
     return () => clearTimeout(id)
   }, [undo])
-  const [selection, setSelection] = useState({
-    subjectId: data.session?.subjectId ?? (data.subjects.find(s => s.name === data.session?.subject) ?? data.subjects[0]).id,
+  const [prepared, setSelection] = useState({
+    subjectId: data.session?.subjectId ?? (data.subjects.find(s => s.name === data.session?.subject) ?? data.subjects[0])?.id ?? '',
     seconds: data.session ? data.session.goal / 1000 : data.duration,
     task: undefined as Task | undefined,
   })
+  const selection = data.subjects.some(s => s.id === prepared.subjectId) ? prepared
+    : { subjectId:data.subjects[0]?.id ?? '', seconds:prepared.seconds, task:undefined }
   const { session } = data
 
   function update(change: Partial<Workspace>) {
@@ -75,7 +77,7 @@ export function useWorkspace() {
   }
 
   function start(choice = selection) {
-    if (session) return
+    if (session || !data.subjects.some(s => s.id === choice.subjectId)) return
     const time = Date.now()
     setNow(time)
     setSelection(choice)
@@ -97,7 +99,7 @@ export function useWorkspace() {
     update({ session: toggleDistraction(session, time) })
   }
 
-  return { data, update, complete, undo, now, elapsed, start, toggle, end, selection, setSelection,
+  return { data, update, complete, undo: data.tasks.some(t => t.id === undo?.id) ? undo : null, now, elapsed, start, toggle, end, selection, setSelection,
     summary, setSummary, storageError }
 }
 

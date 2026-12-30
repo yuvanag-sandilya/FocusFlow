@@ -1,3 +1,5 @@
+import { Subjects, SubjectDetail } from '../features/subjects/Subjects'
+import { SubjectEditor } from '../features/subjects/SubjectEditor'
 import { Planner } from '../features/planner/Planner'
 import { useEffect, useState } from 'react'
 import { matchPath, Navigate, Route, Routes, useLocation } from 'react-router'
@@ -11,7 +13,7 @@ import { TaskList } from '../features/tasks/TaskList'
 import { Agenda, Progress } from '../features/dashboard/Overview'
 
 const titles: Record<string, string> = {
-  '/tasks': 'My tasks', '/planner': 'Planner', '/settings': 'Settings', '/focus': 'Focus timer',
+  '/subjects': 'My subjects', '/tasks': 'My tasks', '/planner': 'Planner', '/settings': 'Settings', '/focus': 'Focus timer',
 }
 
 export function App() {
@@ -19,11 +21,13 @@ export function App() {
   const { data, update } = app
   const [mobile, setMobile] = useState(false)
   const [collapsed, setCollapsed] = useState(false)
+  const [creating, setCreating] = useState(false)
   const [modal, setModal] = useState<Modal | null>(null)
   const { pathname } = useLocation()
   useEffect(() => {
     window.scrollTo(0, 0)
     setMobile(false)
+    setCreating(false)
   }, [pathname])
   const id = matchPath('/subjects/:id', pathname)?.params.id
   const subject = data.subjects.find(s => s.id === id)
@@ -31,12 +35,15 @@ export function App() {
   const hour = date.getHours()
   const greeting = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening'
   const dark = data.theme === 'dark'
-  const add = () => setModal('task')
+  const library = pathname === '/subjects'
+  const newSubject = () => setCreating(true)
+  const add = data.subjects.length ? () => setModal('task') : newSubject
+  const addLabel = library || !data.subjects.length ? 'Add subject' : 'Add task'
   const toggleTheme = () => update({ theme: dark ? 'light' : 'dark' })
 
   return <div className={collapsed ? 'shell compact' : 'shell'}>
     <Sidebar data={data} mobile={mobile} close={() => setMobile(false)} collapse={() => setCollapsed(!collapsed)}
-      addSubject={() => setModal('subject')} />
+      collapsed={collapsed} />
     <main>
       <header>
         <button aria-label="Open menu" className="icon menu" onClick={() => setMobile(true)}><Menu /></button>
@@ -45,11 +52,11 @@ export function App() {
             {greeting}, {data.name.split(' ')[0]}
             <Sun className="sun" size={29} fill="#ffca4b" strokeWidth={2.3} />
           </> : subject?.name ?? titles[pathname]}</h1>
-          <p>{date.toLocaleDateString('en-US', {weekday: 'long', month: 'long', day: 'numeric', year: 'numeric'})}</p>
+          <p>{library ? data.subjects.length + ' active · ' + data.archivedSubjects.length + ' archived' : date.toLocaleDateString('en-US', {weekday: 'long', month: 'long', day: 'numeric', year: 'numeric'})}</p>
         </div>
         <button className="icon theme ml-auto" onClick={toggleTheme}
           aria-label={dark ? 'Use light theme' : 'Use dark theme'}>{dark ? <Sun /> : <Moon />}</button>
-        <button className="primary add" aria-label="Add task" onClick={add}><Plus size={19} /><span>Add task</span></button>
+        <button className="primary add" aria-label={addLabel} onClick={library ? newSubject : add}><Plus size={19} /><span>{addLabel}</span></button>
       </header>
       {app.storageError && <p role="alert">Storage unavailable. Changes will only last in this tab.</p>}
       <motion.div key={pathname} initial={{opacity: 0, y: 5}} animate={{opacity: 1, y: 0}} transition={{duration: .2}}>
@@ -66,9 +73,10 @@ export function App() {
           </>} />
           <Route path="/focus" element={<FocusPanel app={app} expanded />} />
           <Route path="/tasks" element={<TaskList app={app} add={add} />} />
+          <Route path="/subjects" element={<Subjects app={app} creating={creating} close={()=>setCreating(false)} create={newSubject}/>} />
           <Route path="/subjects/:id" element={subject
-            ? <TaskList app={app} add={add} subjectId={subject.id} /> : <Navigate replace to="/" />} />
-          <Route path="/planner" element={<Planner app={app} />} />
+            ? <SubjectDetail app={app} subject={subject} add={add} /> : <Navigate replace to="/subjects" />} />
+          <Route path="/planner" element={data.subjects.length ? <Planner app={app} /> : <Navigate replace to="/subjects"/>} />
           <Route path="/settings" element={<section className="card max-w-lg">
             <form onSubmit={e => {
               e.preventDefault()
@@ -84,6 +92,7 @@ export function App() {
         </Routes>
       </motion.div>
     </main>
+    {creating && !library && <SubjectEditor app={app} close={()=>setCreating(false)}/>}
     {modal && <Editor app={app} modal={modal} close={() => setModal(null)} subjectId={subject?.id}/>}
     <Summary app={app} />
     <AnimatePresence>

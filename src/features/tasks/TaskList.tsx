@@ -73,6 +73,6 @@ export function TaskList({ app, add, preview = false, subjectId }: {
       </motion.div>
     })}
     </AnimatePresence>
-    {tab === 'Active' && <button className="add-row" onClick={add}><Plus size={18} /> Add task</button>}
+    {tab === 'Active' && !!data.subjects.length && <button className="add-row" onClick={add}><Plus size={18} /> Add task</button>}
   </section>
 }

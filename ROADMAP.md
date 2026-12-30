@@ -17,6 +17,13 @@
 - [x] Replace the sample agenda with editable daily and weekly blocks and dashboard integration.
 - [x] Compare study plans against recorded time and interruptions for each day or week.
 
+## Subject management
+
+- [x] Add duotone navigation, an animated edge toggle, a separate subject list disclosure and a pinned account area.
+- [x] Open My subjects as searchable folders with task progress, colours, icons and reordering.
+- [x] Manage pinning, archival, recovery and confirmed deletion with optional transfer of tasks and plans.
+- [x] Protect the running session and keep historical focus records unchanged.
+
 ## Later workspace iterations
 
 - [ ] Expand subject details and task editing beyond creation and completion.

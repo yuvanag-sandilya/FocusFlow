@@ -1,0 +1,63 @@
+.library-tools,.subject-detail {
+  display:flex; align-items:center; gap:12px; flex-wrap:wrap; justify-content:space-between; margin-bottom:27px
+}
+.subject-detail { font-size:14px; color:var(--muted) }
+.library-tools .tabs { background:color-mix(in srgb,var(--line) 72%,var(--surface)); padding:5px }
+.library-tools .tabs span { font-size:12px; opacity:.8 }
+.library-tools label {
+  display:flex; gap:10px; align-items:center; border-radius:13px; padding:0 14px;
+  background:var(--surface); border:1px solid var(--line); color:var(--muted); height:44px
+}
+.library-tools input { font-size:14px; min-width:0; color:var(--ink); outline:none }
+.library-tools label:focus-within { outline:2px solid var(--accent) }
+.folders { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr)); gap:24px }
+.folder { position:relative; isolation:isolate; padding-top:26px; min-width:0; display:flex }
+.folder::before {
+  content:""; position:absolute; z-index:-2; inset:0; border-radius:18px;
+  background:linear-gradient(120deg,var(--folder),color-mix(in srgb,var(--folder) 67%,var(--surface)));
+  clip-path:polygon(0 0,32% 0,34% 1%,39% 6%,41% 7%,100% 7%,100% 100%,0 100%)
+}
+.folder::after {
+  content:""; position:absolute; z-index:-1; inset:19px 15px 25px; border-radius:12px;
+  background:var(--surface); opacity:.84; transition:transform .3s
+}
+.folder-front {
+  display:block; width:100%; padding:22px 23px 24px; border-radius:17px;
+  background:linear-gradient(145deg,color-mix(in srgb,var(--folder) 17%,var(--surface)),color-mix(in srgb,var(--folder) 7%,var(--surface)));
+  border:1px solid color-mix(in srgb,var(--folder) 20%,var(--surface));
+  box-shadow:inset 0 1px 0 #ffffff44,0 7px 18px #24234206; transition:box-shadow .24s,transform .24s
+}
+.folder:hover::after { transform:translateY(-4px) rotate(-1deg) }
+.folder-front:hover { box-shadow:0 9px 20px color-mix(in srgb,var(--folder) 15%,transparent) }
+.folder-symbol { display:grid; place-items:center; border-radius:14px; background:var(--surface); width:48px; height:48px; color:color-mix(in srgb,var(--folder) 80%,var(--ink)); box-shadow:0 2px 7px #2d20500b }
+.folder h2 { margin:19px 0 9px; font-size:20px }
+.folder-meta { display:flex; justify-content:space-between; color:color-mix(in srgb,var(--muted) 68%,var(--ink)); font-size:13px }
+.folder-meter { height:6px; margin-top:13px; background:color-mix(in srgb,var(--ink) 8%,transparent); border-radius:9px }
+.folder-meter div { height:100%; background:var(--folder); border-radius:9px }
+.folder-buttons { position:absolute; top:49px; right:18px; display:flex; align-items:center; gap:9px; color:var(--ink) }
+.folder-buttons button { width:34px; height:34px; border-radius:10px }
+.folder-buttons .restore { width:auto; padding-inline:9px; font-size:13px }
+.folder-buttons button:hover,.folder-buttons .restore { background:var(--surface) }
+.new-folder { flex-direction:column; gap:12px; border:2px dashed color-mix(in srgb,var(--muted) 30%,transparent); border-radius:18px; margin-top:26px; color:var(--muted); min-height:145px }
+.new-folder:hover { border-color:var(--accent); color:var(--accent); background:var(--tint) }
+.folder-actions { display:grid; gap:3px }
+.folder-actions button { justify-content:flex-start; padding:12px; border-radius:10px }
+.folder-actions svg { width:19px; height:19px }
+.folder-actions button:not(:disabled):hover { background:var(--canvas) }
+.danger { color:#c53046 }
+[data-theme=dark] .danger { color:#ff99a5 }
+.primary.destructive { background:#ba263e }
+.swatches,.icon-choices { display:flex; flex-wrap:wrap; gap:9px; margin-top:10px }
+.swatches button,.swatches label { display:grid; position:relative; place-items:center; width:29px; height:29px; border-radius:50% }
+.swatches button { color:white }
+.swatches button[aria-pressed=true],.swatches label:focus-within { outline:2px solid var(--ink); outline-offset:2px }
+.swatches input[type=color] { position:absolute; opacity:0; inset:0; width:100%; height:100%; margin:0; cursor:pointer }
+.icon-choices { display:grid; grid-template-columns:repeat(6,1fr) }
+.icon-choices button { padding-block:11px; background:var(--canvas); border-radius:11px; color:var(--muted) }
+.icon-choices button:hover,.icon-choices button[aria-pressed=true] { color:var(--accent); background:var(--tint); box-shadow:inset 0 0 0 1px var(--accent) }
+@media (max-width:620px) {
+  .library-tools label,.library-tools input { width:100% }
+  .library-tools { margin-bottom:18px }
+  .folders { gap:16px }
+  .new-folder { margin-top:0; min-height:88px }
+}

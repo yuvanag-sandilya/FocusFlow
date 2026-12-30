@@ -5,6 +5,8 @@ export interface Subject {
   id: string
   name: string
   color: string
+  icon?: string
+  pinned?: boolean
 }
 export interface Task {
   id: string
@@ -19,6 +21,7 @@ export interface Workspace {
   name: string
   theme: 'light' | 'dark'
   subjects: Subject[]
+  archivedSubjects: { subject: Subject; tasks: Task[]; blocks: Block[] }[]
   tasks: Task[]
   dailyMinutes: number
   environment: 'twilight' | 'studio' | 'lake'
@@ -29,12 +32,13 @@ export interface Workspace {
   history: RecordEntry[]
 }
 
-export const colors = ['#407bff', '#a078ee', '#f5a037', '#21b597', '#e4708f']
+export const colors = ['#407bff', '#a078ee', '#f5a037', '#21b597', '#e4708f', '#149bc4', '#ee714f', '#61814e']
 
 export function exampleWorkspace(): Workspace {
   return {
     name: 'Alex Morgan',
     theme: 'light',
+    archivedSubjects: [],
     subjects: [
       { id: 'cs', name: 'Computer Science', color: colors[0] },
       { id: 'math', name: 'Mathematics', color: colors[1] },

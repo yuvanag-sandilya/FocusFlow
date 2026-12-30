@@ -79,6 +79,11 @@ export function FocusPanel({ app, expanded = false }: { app: Controller; expande
     if (!session && modal === 'end') setModal(null)
   }, [session,modal])
 
+  if (!app.data.subjects.length) return <div className="card">
+    <h2>Choose a subject to start focusing</h2>
+    <button className="primary mt-4" onClick={()=>navigate('/subjects')}>Create or restore a subject</button>
+  </div>
+
   const controls = <div className="session-actions">
     {session ? <>
       <button className="primary" onClick={app.toggle}>

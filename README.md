@@ -27,6 +27,14 @@ Finishing a session saves focused time and each interruption. Completing a task 
 
 In Planner, drag an unscheduled task to the timeline or select it to enter a date and time. Click a saved block to edit, remove or start it. The bottom grip adjusts its length. Blocks stay within one day and cannot overlap. Daily and weekly repeats create four independently editable occurrences. Planned minutes count study blocks only. Focused and distracted minutes in the planner come from finished sessions for the selected period.
 
+## Subject folders
+
+Click **My subjects** to open the folder grid. Use the adjacent arrow to show or hide the sidebar shortcuts without navigating. Only the navigation area scrolls.
+
+Create a subject with a name, colour and icon. Open a folder for its tasks or use its three-dot button for editing, pinning, ordering, archiving and deletion. Drag folders to reorder them. Moving into or out of the pinned group changes pin status.
+
+Archives retain tasks and scheduled blocks. If a new block overlaps a saved time, move the conflicting block before restoring. When deleting, choose where to transfer linked items or explicitly discard them. History keeps its original subject name. You must finish the active session before removing its subject.
+
 ## Artwork
 
 The built-in image generation tool produced [the lake illustration](public/alpine-lake.jpg), exported as JPEG for the dashboard. The logo and timing dial use SVG.

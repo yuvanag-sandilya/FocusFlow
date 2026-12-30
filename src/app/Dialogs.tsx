@@ -1,18 +1,15 @@
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router'
 import { Dialog } from '../ui/Dialog'
-import { colors } from '../data/workspace'
 import { clock } from '../features/focus/session'
 import type { Controller } from './useWorkspace'
 
-export type Modal = 'subject' | 'task' | 'goal'
+export type Modal = 'task' | 'goal'
 
 export function Editor({ app, modal, close, subjectId }: {
   app: Controller; modal: Modal; close: () => void; subjectId?: string
 }) {
   const { data, update } = app
-  const navigate = useNavigate()
-  const title = {subject: 'Add subject', task: 'Add task', goal: 'Set daily goal'}[modal]
+  const title = {task: 'Add task', goal: 'Set daily goal'}[modal]
   return <Dialog title={title} close={close}>
     <form onSubmit={event => {
       event.preventDefault()
@@ -21,19 +18,14 @@ export function Editor({ app, modal, close, subjectId }: {
       const minutes = Number(fields.get('minutes'))
       const id = crypto.randomUUID()
       if (modal === 'goal') update({ dailyMinutes: minutes })
-      if (modal === 'subject') {
-        const color = colors[data.subjects.length % colors.length]
-        update({ subjects: [...data.subjects, { name, color, id }] })
-        navigate('/subjects/' + id)
-      }
       if (modal === 'task') {
         const task = { title: name, minutes, id, subjectId: String(fields.get('subject')), done: false }
         update({ tasks: [task, ...data.tasks] })
       }
       close()
     }}>
-      {modal !== 'goal' && <label>{modal === 'task' ? 'Task' : 'Subject name'}
-        <input name="name" required pattern=".*\S.*" maxLength={modal === 'task' ? 100 : 35} />
+      {modal === 'task' && <label>Task
+        <input name="name" required pattern=".*\S.*" maxLength={100} />
       </label>}
       {modal === 'task' && <label>Subject
         <select name="subject" defaultValue={subjectId ?? app.selection.subjectId}>
@@ -41,10 +33,10 @@ export function Editor({ app, modal, close, subjectId }: {
             .map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
         </select>
       </label>}
-      {modal !== 'subject' && <label>{modal === 'goal' ? 'Focus minutes per day' : 'Estimated minutes'}
+      <label>{modal === 'goal' ? 'Focus minutes per day' : 'Estimated minutes'}
         <input type="number" name="minutes" min={1} max={modal === 'goal' ? 1440 : 360}
           required defaultValue={modal === 'goal' ? data.dailyMinutes : 25} />
-      </label>}
+      </label>
       <button className="primary">{title}</button>
     </form>
   </Dialog>
