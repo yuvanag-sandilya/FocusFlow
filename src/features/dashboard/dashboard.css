@@ -1,0 +1,65 @@
+.overview, .side-stack { display: grid; gap: var(--gap) }
+.overview { grid-template-columns: minmax(0,1.44fr) minmax(332px,1fr); margin-top: var(--gap) }
+.side-stack { grid-template-rows: auto 1fr }
+.card { background: var(--surface); border: 1px solid var(--line); box-shadow: 0 3px 9px #243a5904; border-radius: var(--radius); padding: clamp(20px,1.85vw,28px) }
+.card-heading, .card-heading h2, .task, .meta, .metrics, .metrics span, .event { display: flex; align-items: center; gap: 10px }
+.card-heading { min-height: 30px }
+.card-heading h2 svg { width: 21px; color: var(--accent) }
+.count { color: var(--accent); background: var(--tint); padding: 2px 8px; font-size: 12px; font-weight: 700; border-radius: 9px }
+.text-link, .add-row { color: var(--accent); font-weight: 620; font-size: 13px; gap: 6px }
+.text-link:hover, .add-row:hover, .meta a:hover { text-decoration: underline; text-underline-offset: 3px }
+.tasks { display: flex; flex-direction: column }
+.tasks .card-heading { margin-bottom: 7px }
+.task { gap: 15px; min-height: 80px; flex: 1; padding: 14px 0; border-bottom: 1px solid var(--line) }
+.task-title { font-weight: 600; letter-spacing: -.015em; overflow-wrap: anywhere; font-size: 15px }
+.check { border: 1.6px solid #a7b5cb; width: 19px; height: 19px; border-radius: 6px; flex: none }
+.check:hover { border-color: var(--accent) }
+.check[aria-checked=true], .check:has(svg) { background: var(--accent); border-color: var(--accent); color: var(--surface) }
+.meta { font-size: 12px; margin-top: 5px; color: var(--muted); gap: 12px; font-weight: 500 }
+.meta > span { border-left: 1px solid var(--line); padding-left: 12px; line-height: 1.2 }
+.meta .dot { width: 7px; height: 7px }
+.prepare { color: var(--accent); border-radius: 50%; width: 34px; height: 34px; flex: none; background: var(--tint); padding-left: 2px }
+.prepare:hover:enabled { background: var(--accent); color: var(--surface) }
+.add-row { align-self: flex-start; font-size: 14px; padding-top: 18px }
+.progress .icon { margin-right: -6px }
+.goal { margin-top: 16px; color: var(--muted); font-size: 14px }
+.goal strong { font-weight: 670; color: var(--ink); font-size: 28px; letter-spacing: -.04em }
+.goal b { color: var(--accent); font-size: 16px }
+.meter { height: 11px; background: var(--line); border-radius: 9px; margin-block: 11px 23px; overflow: hidden }
+.meter div { height: 100%; background: linear-gradient(to right,#6744de,#a488ff); border-radius: inherit }
+.metrics { font-size: 13px; color: var(--muted); justify-content: space-around }
+.metrics b { color: var(--ink); font-size: 15px }
+.metrics span { gap: 6px; white-space: nowrap }
+.metrics svg { width: 18px; color: var(--accent) }
+.metrics span + span { border-left: 1px solid var(--line); padding-left: 8% }
+.metrics span + span svg { color: #1bac8e }
+.event { font-weight: 560; font-size: 14px; margin-top: 19px; gap: 14px }
+.event span { font-size: 13px; color: var(--muted); width: 61px; flex: none; font-weight: 500 }
+.event i { height: 25px; width: 3px; flex: none; border-radius: 4px }
+@media (max-width: 800px) {
+  .overview { grid-template-columns: minmax(0,1fr) }
+  .side-stack { grid-template-columns: 1fr 1fr; grid-template-rows: auto }
+}
+@media (max-width: 700px) {
+  .side-stack { grid-template-columns: minmax(0,1fr) }
+  .card { padding: 18px 16px }
+  .task { gap: 10px }
+  .task-title { font-size: 14px }
+  .meta { font-size: 11px; gap: 6px }
+  .meta > span { padding-left: 6px }
+  .card-heading, .card-heading h2 { gap: 7px }
+  .card-heading h2 { font-size: 17px }
+  .metrics span + span { padding-left: 4% }
+  .metrics { gap: 4px; font-size: 12px }
+}
+.task-tools,.tabs { display:flex; align-items:center; gap:8px; flex-wrap:wrap }
+.task-tools { margin:16px 0; justify-content:space-between }
+.tabs { padding:4px; background:var(--canvas); border-radius:12px; gap:2px }
+.tabs button { padding:8px 12px; color:var(--muted); font-size:13px; border-radius:9px }
+.tabs button[aria-pressed=true] { color:var(--accent); background:var(--surface); box-shadow:0 2px 6px #26174210 }
+.task-tools input { border:1px solid var(--line); border-radius:10px; padding:9px 12px; font-size:14px; max-width:100% }
+.group-date { font-weight:650; color:var(--muted); margin-top:20px; font-size:13px }
+.tasks>div:has(.task) { overflow:hidden }
+.tasks>div:has(.task) .task { padding-inline:4px }
+@media(max-width:440px){ .tabs button { font-size:12px; padding:8px } }
+.task:has(.check svg) .task-title { text-decoration:line-through }

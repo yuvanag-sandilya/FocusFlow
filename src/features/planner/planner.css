@@ -1,0 +1,33 @@
+.plan-tools,.plan-totals { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:16px }
+.plan-tools .tabs { background:var(--line); margin-left:auto }
+.plan-tools input { font-size:15px; font-weight:650; width:138px }
+.plan-columns { display:grid; grid-template-columns:minmax(0,1fr) 245px; gap:16px; align-items:start }
+.planner .calendar { padding:0; overflow:hidden }
+.plan-totals { padding:16px; justify-content:space-around; color:var(--muted); font-size:13px; margin:0 }
+.plan-totals b { color:var(--ink) }
+.time-scroll { height:clamp(380px, 66vh,800px); overflow:auto; overscroll-behavior:contain }
+.week-grid { display:grid; position:relative; isolation:isolate }
+.day-name,.hours { position:sticky; z-index:3; background:var(--surface); font-size:13px; color:var(--muted) }
+.day-name { top:0; padding:12px 0; border-block:1px solid var(--line) }
+.day-name:first-child { left:0; z-index:4 }
+.day-name[aria-current=date] { color:var(--accent); background:var(--tint) }
+.hours { left:0; z-index:2 }
+.hours p,.lane .slot { display:block; height:60px; width:100%; font-size:12px; text-align:center }
+.lane .slot { border-bottom:1px solid var(--line) }
+.lane .slot:hover { background:var(--tint) }
+.lane { border-left:1px solid var(--line); position:relative }
+.block-wrap,.now { position:absolute; left:2px; right:2px }
+.now { height:2px; background:#e97566; pointer-events:none; z-index:1 }
+.study-block { background:color-mix(in srgb,currentColor 16%, var(--surface)); border-radius:6px; border-left:4px solid; display:flex; flex-direction:column; gap:0; justify-content:center; align-items:stretch; height:100%; width:100%; padding-inline:6px; text-align:left; font-size:12px; overflow:hidden; cursor:grab }
+.study-block>* { color:var(--ink) }
+.study-block span { font-size:11px; white-space:nowrap }
+.grip { position:absolute; bottom:0; height:8px; left:6px; right:6px; touch-action:none; cursor:ns-resize }
+.grip::after { content:""; display:block; width:21px; height:3px; background:currentColor; border-radius:4px; margin:2px auto }
+.planner .backlog { padding:18px }
+.backlog p { font-size:13px; margin:10px 0 16px }
+.backlog button { display:flex; width:100%; text-align:left; padding:12px 5px; font-size:14px; justify-content:flex-start; border-top:1px solid var(--line); cursor:grab; overflow-wrap:anywhere }
+.backlog button:hover { background:var(--tint) }
+.block-form { gap:12px }
+.block-form input,.block-form select { padding:8px; min-width:0; max-width:100% }
+@media(max-width:1150px) { .plan-columns { grid-template-columns:minmax(0,1fr) } }
+@media(max-width:740px) { .plan-tools .tabs { margin-left:0 } .plan-tools { gap:4px } .plan-tools button { font-size:13px; padding-inline:10px } }
