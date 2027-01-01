@@ -1,7 +1,7 @@
 import { motion } from 'motion/react'
 import { useEffect, useId, useRef, useState } from 'react'
 import { NavLink } from 'react-router'
-import { ChevronDown, ChevronLeft, Settings, X } from 'lucide-react'
+import { ChevronDown, Settings, X } from 'lucide-react'
 import type { Workspace } from '../data/workspace'
 
 const pages = [
@@ -90,7 +90,12 @@ export function Sidebar({ data, mobile, close, collapse, collapsed }: Props) {
     <aside className="sidebar">
       <button className="rail-toggle" aria-expanded={!collapsed}
         aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} onClick={collapse}>
-        <ChevronLeft size={19}/>
+        <svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true"
+          fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+          <rect x="2" y="3.5" width="20" height="17" rx="4"/>
+          <rect className="panel-bar" x="5" y="6.5" width="5" height="11" rx="1.5" fill="currentColor" stroke="none"/>
+          <path className="panel-arrow" d="m16 9-3 3 3 3"/>
+        </svg>
       </button>
       <Navigation data={data} close={close}/>
     </aside>

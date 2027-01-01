@@ -5,7 +5,7 @@ import { taskGroup } from '../src/features/tasks/lifecycle.ts'
 import { measure, toggleDistraction, finish } from '../src/features/focus/session.ts'
 
 const block: Block = {
-  id: 'a', date: '2026-12-30', start: 540, minutes: 50,
+  id: 'a', date: '2026-12-30', startSeconds:540 * 60, seconds:50 * 60,
   title:'Linear algebra', subjectId:'math', kind:'Study',
 }
 
@@ -16,10 +16,10 @@ test('weeks and repeats cross month and year boundaries in local time', () => {
 })
 
 test('blocks may touch or move but cannot overlap other blocks or cross midnight', () => {
-  assert.ok(validate([{...block,id:'b',start:589}],[block]))
-  assert.equal(validate([{...block,id:'b',start:590}],[block]),'')
-  assert.equal(validate([{...block,start:545}],[block]),'')
-  assert.ok(validate([{...block,start:1420}],[]))
+  assert.ok(validate([{...block,id:'b',startSeconds:589 * 60}],[block]))
+  assert.equal(validate([{...block,id:'b',startSeconds:590 * 60}],[block]),'')
+  assert.equal(validate([{...block,startSeconds:545 * 60}],[block]),'')
+  assert.ok(validate([{...block,startSeconds:1420 * 60}],[]))
 })
 
 test('up next includes an ongoing block and excludes one at its end', () => {
@@ -32,7 +32,7 @@ test('up next includes an ongoing block and excludes one at its end', () => {
 })
 
 test('archive boundary uses calendar days and supports existing sample records', () => {
-  const task = {id:'1',subjectId:'math',title:'Quiz',minutes:30,done:true}
+  const task = {id:'1',subjectId:'math',title:'Quiz',seconds:30 * 60,done:true}
   const sample = localDay(block.date).toDateString()
   const today = localDay(shift(block.date,30))
   assert.equal(taskGroup(task,localDay(shift(block.date,29)),sample),'Completed')

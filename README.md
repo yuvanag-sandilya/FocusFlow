@@ -17,7 +17,7 @@ Use the same browser and origin for each visit. Browser storage is separate for 
 - [TaskList.tsx](src/features/tasks/TaskList.tsx) filters by subject ID. The play control prepares a session. Press Start focus to begin timing.
 - [Overview.tsx](src/features/dashboard/Overview.tsx) uses real recorded minutes and the active session. The initial subjects and tasks are examples. Focus and interruption totals start at zero. Finished sessions count toward their local end date.
 - [Planner.tsx](src/features/planner/Planner.tsx) displays daily and weekly time blocks. [schedule.ts](src/features/planner/schedule.ts) handles local dates, overlap validation and upcoming items.
-- [DurationPicker.tsx](src/features/focus/DurationPicker.tsx) offers independently scrolling hours, minutes and seconds. Use the arrow keys or type digits with a wheel focused. Goals range from one second to 23 hours, 59 minutes and 59 seconds.
+- [TimePicker.tsx](src/ui/TimePicker.tsx) shares three rolling wheels across custom focus, task estimates, daily goals and block durations. Use touch, scrolling, arrow keys or select a middle number to type. Planner start times use a 12-hour clock with AM and PM. Select hours, minutes or seconds and tap or drag on the dial, use the arrow keys or type the digits. Midnight is 12:00 AM and noon is 12:00 PM. Tasks and planner blocks allow 1 second to 6 hours, daily goals up to 24 hours, and custom focus up to 23 hours, 59 minutes and 59 seconds. Saved minute-based fields convert to seconds on load.
 
 ## Study workflow
 
@@ -26,6 +26,10 @@ Start from the dashboard to open the dedicated timer, or prepare a task by selec
 Finishing a session saves focused time and each interruption. Completing a task is a separate choice. Completed tasks appear in their own tab and move to Archived after 30 local calendar days. Undo or restore to return them to Active.
 
 In Planner, drag an unscheduled task to the timeline or select it to enter a date and time. Click a saved block to edit, remove or start it. The bottom grip adjusts its length. Blocks stay within one day and cannot overlap. Daily and weekly repeats create four independently editable occurrences. Planned minutes count study blocks only. Focused and distracted minutes in the planner come from finished sessions for the selected period.
+
+## Deleting tasks
+
+Use the trash icon on a task and confirm its name. Deletion is permanent for active, completed and archived tasks. Focus history and running sessions keep their original task details. The planner keeps linked blocks as separate events unless you select the option to remove them as well. Removing a single planner block by itself leaves the task intact.
 
 ## Subject folders
 

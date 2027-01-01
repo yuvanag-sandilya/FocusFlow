@@ -19,10 +19,22 @@
 
 ## Subject management
 
-- [x] Add duotone navigation, an animated edge toggle, a separate subject list disclosure and a pinned account area.
+- [x] Add duotone navigation, an animated split-panel toggle, a separate subject list disclosure and a pinned account area.
 - [x] Open My subjects as searchable folders with task progress, colours, icons and reordering.
 - [x] Manage pinning, archival, recovery and confirmed deletion with optional transfer of tasks and plans.
 - [x] Protect the running session and keep historical focus records unchanged.
+
+## Shared time controls
+
+- [x] Use one rolling hours, minutes and seconds picker for every time entry.
+- [x] Preserve seconds across tasks, daily goals, scheduled blocks and timer launches.
+- [x] Convert older workspaces, including archived folders.
+
+## Dark theme and task deletion
+
+- [x] Apply the midnight palette across navigation, cards, controls, timer, subjects, planner and dialogs.
+- [x] Confirm task deletion across workspace views, including completed and archived tasks.
+- [x] Preserve running timers and session records and let users decide whether to keep scheduled blocks.
 
 ## Later workspace iterations
 

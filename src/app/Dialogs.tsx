@@ -1,3 +1,5 @@
+import { DeleteTask } from '../features/tasks/DeleteTask'
+import { TimeField, TimePicker } from '../ui/TimePicker'
 import { useEffect, useState } from 'react'
 import { Dialog } from '../ui/Dialog'
 import { clock } from '../features/focus/session'
@@ -9,34 +11,29 @@ export function Editor({ app, modal, close, subjectId }: {
   app: Controller; modal: Modal; close: () => void; subjectId?: string
 }) {
   const { data, update } = app
-  const title = {task: 'Add task', goal: 'Set daily goal'}[modal]
+  const [seconds,setSeconds] = useState(25 * 60)
+  if (modal === 'goal') return <TimePicker title="Set daily goal" seconds={data.dailySeconds} kind="goal"
+    close={close} save={dailySeconds=>{update({dailySeconds});close()}}/>
+  const title = 'Add task'
   return <Dialog title={title} close={close}>
     <form onSubmit={event => {
       event.preventDefault()
       const fields = new FormData(event.currentTarget)
       const name = String(fields.get('name')).trim()
-      const minutes = Number(fields.get('minutes'))
-      const id = crypto.randomUUID()
-      if (modal === 'goal') update({ dailyMinutes: minutes })
-      if (modal === 'task') {
-        const task = { title: name, minutes, id, subjectId: String(fields.get('subject')), done: false }
-        update({ tasks: [task, ...data.tasks] })
-      }
+      const task = {title:name, seconds, id:crypto.randomUUID(), subjectId:String(fields.get('subject')), done:false}
+      update({tasks:[task,...data.tasks]})
       close()
     }}>
-      {modal === 'task' && <label>Task
+      <label>Task
         <input name="name" required pattern=".*\S.*" maxLength={100} />
-      </label>}
-      {modal === 'task' && <label>Subject
+      </label>
+      <label>Subject
         <select name="subject" defaultValue={subjectId ?? app.selection.subjectId}>
           {data.subjects.filter(subject => !subjectId || subject.id === subjectId)
             .map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
         </select>
-      </label>}
-      <label>{modal === 'goal' ? 'Focus minutes per day' : 'Estimated minutes'}
-        <input type="number" name="minutes" min={1} max={modal === 'goal' ? 1440 : 360}
-          required defaultValue={modal === 'goal' ? data.dailyMinutes : 25} />
       </label>
+      <TimeField label="Estimated time" seconds={seconds} onChange={setSeconds}/>
       <button className="primary">{title}</button>
     </form>
   </Dialog>
@@ -66,6 +63,7 @@ export function Summary({app}: {app: Controller}) {
         app.setSummary(null)
       }}>Start another session</button>
       <button onClick={() => app.setSummary(null)}>Leave task active</button>
+      <DeleteTask app={app} task={task} showLabel/>
     </div>}
   </Dialog>
 }

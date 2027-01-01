@@ -1,14 +1,18 @@
+import { duration } from '../../ui/time'
 import { useState } from 'react'
-import { AnimatePresence, motion, useIsPresent } from 'motion/react'
+import { AnimatePresence, motion, usePresenceData } from 'motion/react'
 import { ArrowRight, Check, Clock3, ListChecks, Play, Plus, RotateCcw } from 'lucide-react'
 import { Link, useNavigate } from 'react-router'
 import type { Controller } from '../../app/useWorkspace'
 import { clock } from '../focus/session'
 import { tabs, taskGroup } from './lifecycle'
+import { DeleteTask } from './DeleteTask'
 
-function Completion({done}: {done:boolean}) {
-  const present = useIsPresent()
-  return (done || !present) ? <motion.span initial={{scale:0.5}} animate={{scale:1}}><Check size={15}/></motion.span> : null
+function Completion({done, id}: {done:boolean; id:string}) {
+  const justCompleted = usePresenceData()
+  return done || justCompleted === id
+    ? <motion.span initial={{scale:0.5}} animate={{scale:1}}><Check size={15}/></motion.span>
+    : null
 }
 
 export function TaskList({ app, add, preview = false, subjectId }: {
@@ -38,7 +42,7 @@ export function TaskList({ app, add, preview = false, subjectId }: {
     </div>}
     {visible.length === 0 && <p className="py-8 text-center">{query ? 'No matches.' : tab === 'Archived'
       ? 'Completed tasks move here after 30 days.' : tab === 'Completed' ? 'No recently completed tasks.' : 'No active tasks.'}</p>}
-    <AnimatePresence initial={false}>
+    <AnimatePresence initial={false} custom={app.undo?.id}>
     {visible.map((task,index) => {
       const subject = data.subjects.find(s => s.id === task.subjectId)!
       const focused = data.history.reduce((sum,entry) => entry.taskId === task.id ? sum + entry.focused : sum, 0)
@@ -49,7 +53,7 @@ export function TaskList({ app, add, preview = false, subjectId }: {
         </h3>}
         <div className="task">
           <button role="checkbox" aria-checked={task.done} aria-label={task.title} className="check"
-            onClick={() => app.complete(task,!task.done)}><Completion done={task.done}/></button>
+            onClick={() => app.complete(task,!task.done)}><Completion done={task.done} id={task.id}/></button>
           <div className="min-w-0">
             <div className={'task-title' + (task.done ? ' line-through opacity-60' : '')}>{task.title}</div>
             <div className="meta">
@@ -57,18 +61,21 @@ export function TaskList({ app, add, preview = false, subjectId }: {
                 <i className="dot" style={{background: subject.color}} /><span className="truncate">{subject.name}</span>
               </Link>
               <span className="flex items-center gap-1.5 shrink-0"><Clock3 size={14} />
-                {focused ? clock(focused) + ' focused' : task.minutes + ' min est.'}</span>
+                {focused ? clock(focused) + ' focused' : duration(task.seconds) + ' est.'}</span>
             </div>
           </div>
-          {task.done ? <button className="icon ml-auto" aria-label={'Restore ' + task.title} title="Restore task"
-            onClick={() => app.complete(task,false)}><RotateCcw/></button> :
-            <button className="prepare ml-auto" disabled={!!data.session}
-              aria-label={'Prepare focus for ' + task.title} title={data.session ? 'Session in progress' : 'Prepare focus session'}
-              onClick={() => {
-                setSelection({subjectId: task.subjectId, task, seconds: task.minutes * 60})
-                if (!preview) navigate('/focus')
-                window.scrollTo(0, 0)
-              }}><Play size={15} fill="currentColor" /></button>}
+          <div className="task-actions">
+            {task.done ? <button className="icon" aria-label={'Restore ' + task.title} title="Restore task"
+              onClick={() => app.complete(task,false)}><RotateCcw/></button> :
+              <button className="prepare" disabled={!!data.session}
+                aria-label={'Prepare focus for ' + task.title} title={data.session ? 'Session in progress' : 'Prepare focus session'}
+                onClick={() => {
+                  setSelection({subjectId: task.subjectId, task, seconds: task.seconds})
+                  if (!preview) navigate('/focus')
+                  window.scrollTo(0, 0)
+                }}><Play size={15} fill="currentColor" /></button>}
+            <DeleteTask app={app} task={task}/>
+          </div>
         </div>
       </motion.div>
     })}

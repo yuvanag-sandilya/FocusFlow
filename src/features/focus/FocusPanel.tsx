@@ -1,3 +1,4 @@
+import { DeleteTask } from '../tasks/DeleteTask'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { BellOff, BookOpen, Check, ChevronDown, Expand, Image, Minimize2, Pause, Pencil, Play, SlidersHorizontal, Square, Timer } from 'lucide-react'
@@ -5,7 +6,8 @@ import { AnimatePresence, motion } from 'motion/react'
 import type { Controller } from '../../app/useWorkspace'
 import { Dialog } from '../../ui/Dialog'
 import { Dial } from './Dial'
-import { DurationPicker } from './DurationPicker'
+import { TimePicker } from '../../ui/TimePicker'
+import { hms } from '../../ui/time'
 import { clock } from './session'
 
 const environments = {
@@ -29,19 +31,21 @@ function Setup({app, custom, compact}: {app: Controller; custom: () => void; com
         {data.subjects.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
       </select>
     </label>
-    {(!compact || task) && <select aria-label="Focus task" className="task-picker" value={task?.id ?? ''}
+    {(!compact || task) && <div className="task-choice"><select aria-label="Focus task" className="task-picker" value={task?.id ?? ''}
       onChange={e => {
         const task = tasks.find(t => t.id === e.target.value)
-        setSelection({subjectId, task, seconds: task ? task.minutes * 60 : seconds})
+        setSelection({subjectId, task, seconds: task ? task.seconds : seconds})
       }}>
       <option value="">No specific task</option>
       {tasks.map(t => <option key={t.id} value={t.id}>{t.title}</option>)}
-    </select>}
+    </select>
+      {task && <DeleteTask app={app} task={task}/>}
+    </div>}
     <div className="presets">
       {presets.map(n => <button key={n} aria-pressed={seconds === n*60}
         onClick={() => setSelection({...selection, seconds: n*60})}>{n >= 60 ? (n === 90 ? '1h 30' : '2h') : n + 'm'}</button>)}
     </div>
-    <button className="custom" onClick={custom}><Pencil size={14}/>Custom duration <b>{clock(seconds * 1000)}</b></button>
+    <button className="custom" onClick={custom}><Pencil size={14}/>Custom duration <b>{hms(seconds)}</b></button>
   </div>
 }
 
@@ -134,7 +138,7 @@ export function FocusPanel({ app, expanded = false }: { app: Controller; expande
           {environment === key && <Check className="ml-auto" size={18}/>}
         </button>)}
     </Dialog>}
-    {modal === 'custom' && <DurationPicker seconds={selection.seconds} close={() => setModal(null)}
+    {modal === 'custom' && <TimePicker title="Custom focus time" kind="focus" seconds={selection.seconds} close={() => setModal(null)}
       save={seconds => {app.setSelection({...selection, seconds}); app.update({duration:seconds}); setModal(null)}}/>}
     {modal === 'end' && session && <Dialog close={() => setModal(null)} title="End session early?">
       <p>Your focused time and interruptions will be saved.</p>

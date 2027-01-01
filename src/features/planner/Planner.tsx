@@ -1,3 +1,5 @@
+import { DeleteTask } from '../tasks/DeleteTask'
+import { duration, MAX_BLOCK } from '../../ui/time'
 import { useLayoutEffect, useRef, useState, type DragEvent } from 'react'
 import { CalendarPlus, ChevronLeft, ChevronRight, GripVertical } from 'lucide-react'
 import { useNavigate } from 'react-router'
@@ -24,18 +26,18 @@ export function Planner({app}: {app: Controller}) {
   const days = weekly ? week(date) : [date]
   const visible = blocks.filter(b => days.includes(b.date))
   const pending = tasks.filter(t => !t.done && !blocks.some(b => b.taskId === t.id && b.date >= today))
-  const planned = visible.reduce((sum,b) => sum + (b.kind === 'Study' ? b.minutes : 0),0)
+  const planned = visible.reduce((sum,b) => sum + (b.kind === 'Study' ? b.seconds : 0),0)
   const recorded = history.filter(item => days.includes(dayKey(new Date(item.end))))
-  const minutes = (key: 'focused'|'away') => Math.floor(recorded.reduce((sum,item)=>sum+item[key],0)/60000)
+  const recordedTime = (key: 'focused'|'away') => duration(Math.floor(recorded.reduce((sum,item)=>sum+item[key],0)/1000))
 
   useLayoutEffect(() => {
     const el = scroll.current!
-    const first = Math.min(...blocks.filter(b => (weekly ? week(date) : [date]).includes(b.date)).map(b => b.start))
+    const first = Math.min(...blocks.filter(b => (weekly ? week(date) : [date]).includes(b.date)).map(b => b.startSeconds / 60))
     el.scrollTop = Number.isFinite(first) ? Math.max(0, first-60) : 420
   }, [date, weekly, blocks])
 
-  function create(day:string,start:number,task?:Task): Block {
-    return {id:crypto.randomUUID(),date:day,start,minutes:task?.minutes ?? 50,kind:'Study',
+  function create(day:string,startMinutes:number,task?:Task): Block {
+    return {id:crypto.randomUUID(),date:day,startSeconds:startMinutes * 60,seconds:task?.seconds ?? 3000,kind:'Study',
       taskId:task?.id,subjectId:task?.subjectId ?? subjects[0].id,title:task?.title ?? ''}
   }
 
@@ -51,11 +53,11 @@ export function Planner({app}: {app: Controller}) {
     const task = tasks.find(t => t.id === e.dataTransfer.getData('task'))
     const block = blocks.find(b => b.id === e.dataTransfer.getData('block'))
     if (task) move(create(day,start,task))
-    if (block) move({...block,date:day,start})
+    if (block) move({...block,date:day,startSeconds:start * 60})
   }
 
   function start(block: Block) {
-    app.start({subjectId:block.subjectId, seconds:block.minutes*60,task:tasks.find(t=>t.id===block.taskId)})
+    app.start({subjectId:block.subjectId, seconds:block.seconds,task:tasks.find(t=>t.id===block.taskId)})
     navigate('/focus')
   }
 
@@ -71,37 +73,43 @@ export function Planner({app}: {app: Controller}) {
     </div>
     <div className="plan-columns">
       <div className="card calendar">
-        <div className="plan-totals"><span><b>{planned}m</b> planned</span><span><b>{minutes('focused')}m</b> focused</span>
-          <span><b>{minutes('away')}m</b> distracted</span></div>
+        <div className="plan-totals"><span><b>{duration(planned)}</b> planned</span><span><b>{recordedTime('focused')}</b> focused</span>
+          <span><b>{recordedTime('away')}</b> distracted</span></div>
+        {visible.some(b=>b.seconds<1200) && <div className="short-blocks">
+          {visible.filter(b=>b.seconds<1200).map(b=><button key={b.id} onClick={()=>edit(b)}>
+            {weekly && b.date.slice(5)+' · '}{timeOf(b.startSeconds)} · {b.title} ({duration(b.seconds)})
+          </button>)}
+        </div>}
         {notice && <p className="p-3" role="alert">{notice} <button onClick={()=>notify('')}>Dismiss</button></p>}
         <div ref={scroll} className="time-scroll">
-          <div className="week-grid" style={{gridTemplateColumns:'58px repeat('+days.length+',minmax(90px,1fr))'}}>
+          <div className="week-grid" style={{gridTemplateColumns:'76px repeat('+days.length+',minmax(90px,1fr))'}}>
             <div className="day-name"/>
             {days.map(day=><button key={day} className="day-name" aria-current={day===today ? 'date' : undefined}
               onClick={()=>{select(day);setWeekly(false)}}>
               {localDay(day).toLocaleDateString('en-US',{weekday:'short',day:'numeric'})}
             </button>)}
-            <div className="hours">{hours.map(h=><p key={h}>{timeOf(h*60)}</p>)}</div>
+            <div className="hours">{hours.map(h=><p key={h}>{timeOf(h*3600)}</p>)}</div>
             {days.map(day=><div className="lane" key={day} onDragOver={e=>e.preventDefault()} onDrop={e=>drop(e,day)}>
-              {hours.map(h=><button className="slot" key={h} aria-label={'Schedule '+day+' at '+timeOf(h*60)}
+              {hours.map(h=><button className="slot" key={h} aria-label={'Schedule '+day+' at '+timeOf(h*3600)}
                 onClick={()=>edit(create(day,h*60))}/>)}
               {day === today && <i className="now" style={{top:now.getHours()*60 + now.getMinutes()}}/>}
               {visible.filter(b=>b.date===day).map(block=>{
-                const size = resize?.id===block.id ? resize.minutes : block.minutes
+                const seconds = resize?.id===block.id ? resize.seconds : block.seconds
+                const size = seconds / 60
                 const subject = subjects.find(s=>s.id===block.subjectId)!
-                return <div className="block-wrap" key={block.id} style={{top:block.start,height:size,color:subject.color}}>
-                  <button className="study-block" title={block.title + ' · ' + timeOf(block.start) + ' – ' + timeOf(block.start + size)}
+                return <div className="block-wrap" key={block.id} style={{top:block.startSeconds / 60,height:Math.max(size,3),color:subject.color}}>
+                  <button className="study-block" title={block.title + ' · ' + timeOf(block.startSeconds) + ' – ' + timeOf(block.startSeconds + seconds)}
                     draggable onDragStart={e=>e.dataTransfer.setData('block',block.id)} onClick={()=>edit(block)}>
                     <b className="truncate">{block.kind !== 'Study' && block.kind+' · '}{block.title}</b>
-                    {size>=40 && <span>{timeOf(block.start)} · {size}m</span>}
+                    {size>=40 && <span>{timeOf(block.startSeconds)}<span className="block-length"> · {duration(seconds)}</span></span>}
                   </button>
                   {size>=18 && <div className="grip" title="Drag to resize"
                     onPointerDown={e=>{resizeOrigin.current = e.clientY; e.currentTarget.setPointerCapture(e.pointerId);setResize(block)}}
                     onPointerMove={e=>{
                       if (!e.currentTarget.hasPointerCapture(e.pointerId)) return
                       const delta = Math.round((e.clientY-resizeOrigin.current)/5)*5
-                      const minutes = Math.max(20,Math.min(360,block.minutes + delta))
-                      setResize({...block,minutes})
+                      const seconds = Math.max(60,Math.min(MAX_BLOCK,block.seconds + delta * 60))
+                      setResize({...block,seconds})
                     }}
                     onPointerUp={()=>{if(resize) move(resize);setResize(null)}}
                     onPointerCancel={()=>setResize(null)}/>}
@@ -114,10 +122,13 @@ export function Planner({app}: {app: Controller}) {
       <div className="card backlog">
         <h2>Unscheduled</h2>
         <p>Drag a task to the timeline or select it to choose a time.</p>
-        {pending.map(task=><button key={task.id} draggable onDragStart={e=>e.dataTransfer.setData('task',task.id)}
+        {pending.map(task=><div className="backlog-task" key={task.id}>
+          <button className="schedule-task" draggable onDragStart={e=>e.dataTransfer.setData('task',task.id)}
           onClick={()=>edit(create(date,540,task))}><GripVertical size={16}/>
-          <span>{task.title}<small className="block mt-1">{task.minutes} min</small></span>
-        </button>)}
+          <span>{task.title}<small className="block mt-1">{duration(task.seconds)}</small></span>
+          </button>
+          <DeleteTask app={app} task={task}/>
+        </div>)}
         {!pending.length && <p>No unscheduled tasks.</p>}
       </div>
     </div>

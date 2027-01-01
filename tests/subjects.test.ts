@@ -5,7 +5,7 @@ import { removeSubject, restoreSubject, reorder, togglePin } from '../src/featur
 
 function fixture() {
   const data = exampleWorkspace()
-  data.blocks.push({id:'plan',subjectId:'cs',taskId:'1',title:'Revision',kind:'Study',date:'2026-12-30',start:540,minutes:50})
+  data.blocks.push({id:'plan',subjectId:'cs',taskId:'1',title:'Revision',kind:'Study',date:'2026-12-30',startSeconds:540 * 60,seconds:50 * 60})
   data.history.push({subject:'Computer Science',subjectId:'cs',taskId:'1',start:0,goal:3000,end:3000,focused:3000,away:0,interruptions:[]})
   return data
 }

@@ -1,9 +1,10 @@
+import { hms } from '../ui/time'
 import { Subjects, SubjectDetail } from '../features/subjects/Subjects'
 import { SubjectEditor } from '../features/subjects/SubjectEditor'
 import { Planner } from '../features/planner/Planner'
 import { useEffect, useState } from 'react'
 import { matchPath, Navigate, Route, Routes, useLocation } from 'react-router'
-import { Menu, Moon, Plus, Sun } from 'lucide-react'
+import { Menu, Moon, MoonStar, Plus, Sun } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import { Sidebar } from './Sidebar'
 import { Editor, Summary, type Modal } from './Dialogs'
@@ -50,7 +51,8 @@ export function App() {
         <div className="min-w-0">
           <h1>{pathname === '/' ? <>
             {greeting}, {data.name.split(' ')[0]}
-            <Sun className="sun" size={29} fill="#ffca4b" strokeWidth={2.3} />
+            {dark ? <MoonStar className="sun" size={28} style={{color:'var(--accent)'}} /> :
+              <Sun className="sun" size={29} fill="#ffca4b" strokeWidth={2.3} />}
           </> : subject?.name ?? titles[pathname]}</h1>
           <p>{library ? data.subjects.length + ' active · ' + data.archivedSubjects.length + ' archived' : date.toLocaleDateString('en-US', {weekday: 'long', month: 'long', day: 'numeric', year: 'numeric'})}</p>
         </div>
@@ -85,7 +87,7 @@ export function App() {
               <label>Display name<input name="name" defaultValue={data.name} required pattern=".*\S.*" maxLength={36}/></label>
               <button className="primary">Save name</button>
               <button type="button" className="soft" onClick={toggleTheme}>Use {dark ? 'light' : 'dark'} theme</button>
-              <button type="button" className="soft" onClick={() => setModal('goal')}>Daily goal · {data.dailyMinutes} min</button>
+              <button type="button" className="soft" onClick={() => setModal('goal')}>Daily goal · {hms(data.dailySeconds)}</button>
             </form>
           </section>} />
           <Route path="*" element={<Navigate replace to="/" />} />

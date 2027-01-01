@@ -12,7 +12,7 @@ export interface Task {
   id: string
   title: string
   subjectId: string
-  minutes: number
+  seconds: number
   done: boolean
   completedOn?: string
 }
@@ -23,7 +23,7 @@ export interface Workspace {
   subjects: Subject[]
   archivedSubjects: { subject: Subject; tasks: Task[]; blocks: Block[] }[]
   tasks: Task[]
-  dailyMinutes: number
+  dailySeconds: number
   environment: 'twilight' | 'studio' | 'lake'
   duration: number
   blocks: Block[]
@@ -46,19 +46,47 @@ export function exampleWorkspace(): Workspace {
       { id: 'design', name: 'Design', color: colors[3] },
     ],
     tasks: [
-      { id: '1', title: 'Review binary search trees', subjectId: 'cs', minutes: 50, done: false },
-      { id: '2', title: 'Complete calculus problem set', subjectId: 'math', minutes: 45, done: false },
-      { id: '3', title: 'Summarize thermodynamics notes', subjectId: 'physics', minutes: 30, done: false },
-      { id: '4', title: 'Sketch mobile wireframes', subjectId: 'design', minutes: 25, done: false },
-      { id: '5', title: 'Read chapter on graph theory', subjectId: 'cs', minutes: 25, done: true },
-      { id: '6', title: 'Practice integration', subjectId: 'math', minutes: 50, done: true },
+      { id: '1', title: 'Review binary search trees', subjectId: 'cs', seconds: 50 * 60, done: false },
+      { id: '2', title: 'Complete calculus problem set', subjectId: 'math', seconds: 45 * 60, done: false },
+      { id: '3', title: 'Summarize thermodynamics notes', subjectId: 'physics', seconds: 30 * 60, done: false },
+      { id: '4', title: 'Sketch mobile wireframes', subjectId: 'design', seconds: 25 * 60, done: false },
+      { id: '5', title: 'Read chapter on graph theory', subjectId: 'cs', seconds: 25 * 60, done: true },
+      { id: '6', title: 'Practice integration', subjectId: 'math', seconds: 50 * 60, done: true },
     ],
-    dailyMinutes: 240,
+    dailySeconds: 4 * 3600,
     environment: 'twilight',
     duration: 3000,
     blocks: [],
     sampleDate: new Date().toDateString(),
     session: null,
     history: [],
+  }
+}
+
+type LegacyTask = Omit<Task, 'seconds'> & { minutes: number }
+type LegacyBlock = Omit<Block, 'startSeconds' | 'seconds'> & { start: number; minutes: number }
+type LegacyItems = { tasks: LegacyTask[]; blocks: LegacyBlock[] }
+type LegacyWorkspace = Omit<Workspace, 'tasks' | 'blocks' | 'archivedSubjects' | 'dailySeconds'> & LegacyItems & {
+  dailyMinutes: number
+  archivedSubjects?: (LegacyItems & {subject:Subject})[]
+}
+
+function convertMinutes(items: LegacyItems) {
+  return {
+    tasks: items.tasks.map(({minutes,...task}) => ({...task,seconds:minutes * 60})),
+    blocks: (items.blocks ?? []).map(({start,minutes,...block}) =>
+      ({...block,startSeconds:start * 60,seconds:minutes * 60})),
+  }
+}
+
+// Only the old task, plan and daily goal fields used minutes. Session logs already use ms.
+export function restoreWorkspace(saved: Workspace | LegacyWorkspace): Workspace {
+  if ('dailySeconds' in saved) return {...exampleWorkspace(),...saved}
+  const {dailyMinutes,archivedSubjects,...rest} = saved
+  return {
+    ...exampleWorkspace(), ...rest, dailySeconds:dailyMinutes * 60, ...convertMinutes(saved),
+    archivedSubjects: (archivedSubjects ?? []).map(folder => ({
+      subject:folder.subject,...convertMinutes(folder),
+    })),
   }
 }

@@ -44,9 +44,19 @@
 .folder-actions button { justify-content:flex-start; padding:12px; border-radius:10px }
 .folder-actions svg { width:19px; height:19px }
 .folder-actions button:not(:disabled):hover { background:var(--canvas) }
-.danger { color:#c53046 }
-[data-theme=dark] .danger { color:#ff99a5 }
-.primary.destructive { background:#ba263e }
+[data-theme=dark] .folder::before { filter:saturate(.82) brightness(.85) }
+[data-theme=dark] .folder::after { background:color-mix(in srgb,var(--folder) 35%,var(--raised)) }
+[data-theme=dark] .folder-front {
+  background:linear-gradient(145deg,color-mix(in srgb,var(--folder) 16%,var(--surface)),var(--surface) 95%);
+  border-color:color-mix(in srgb,var(--folder) 24%,var(--line));
+  box-shadow:var(--shadow);
+}
+[data-theme=dark] .folder-symbol {
+  background:color-mix(in srgb,var(--folder) 18%,var(--surface));
+  color:color-mix(in srgb,var(--folder) 48%,white);
+}
+[data-theme=dark] .new-folder { border-color:var(--edge) }
+[data-theme=dark] .new-folder:hover { border-color:var(--accent) }
 .swatches,.icon-choices { display:flex; flex-wrap:wrap; gap:9px; margin-top:10px }
 .swatches button,.swatches label { display:grid; position:relative; place-items:center; width:29px; height:29px; border-radius:50% }
 .swatches button { color:white }

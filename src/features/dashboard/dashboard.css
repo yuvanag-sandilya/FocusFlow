@@ -22,7 +22,7 @@
 .prepare:hover:enabled { background: var(--accent); color: var(--surface) }
 .add-row { align-self: flex-start; font-size: 14px; padding-top: 18px }
 .progress .icon { margin-right: -6px }
-.goal { margin-top: 16px; color: var(--muted); font-size: 14px }
+.goal { flex-wrap:wrap; margin-top: 16px; color: var(--muted); font-size: 14px }
 .goal strong { font-weight: 670; color: var(--ink); font-size: 28px; letter-spacing: -.04em }
 .goal b { color: var(--accent); font-size: 16px }
 .meter { height: 11px; background: var(--line); border-radius: 9px; margin-block: 11px 23px; overflow: hidden }
@@ -34,7 +34,8 @@
 .metrics span + span { border-left: 1px solid var(--line); padding-left: 8% }
 .metrics span + span svg { color: #1bac8e }
 .event { font-weight: 560; font-size: 14px; margin-top: 19px; gap: 14px }
-.event span { font-size: 13px; color: var(--muted); width: 61px; flex: none; font-weight: 500 }
+.event span { font-size: 13px; color: var(--muted); flex: none; font-weight: 500 }
+.event span:first-child { min-width: 65px; white-space: nowrap }
 .event i { height: 25px; width: 3px; flex: none; border-radius: 4px }
 @media (max-width: 800px) {
   .overview { grid-template-columns: minmax(0,1fr) }
@@ -63,3 +64,37 @@
 .tasks>div:has(.task) .task { padding-inline:4px }
 @media(max-width:440px){ .tabs button { font-size:12px; padding:8px } }
 .task:has(.check svg) .task-title { text-decoration:line-through }
+.task-actions { display:flex; align-items:center; gap:6px; flex:none; margin-left:auto }
+.delete-task {
+  flex:none; width:34px; height:34px; border-radius:10px; color:var(--muted);
+}
+.delete-task:hover,.delete-task:focus-visible { background:var(--danger-bg); color:var(--danger) }
+.delete-task.labelled { width:auto; padding:0 10px; color:var(--danger); justify-self:center }
+.task-choice { display:flex; align-items:flex-end; gap:6px; min-width:0 }
+.task-choice :is(label,.task-picker) { flex:1; min-width:0 }
+.task-choice .delete-task { margin-bottom:4px }
+.quick .delete-task { background:var(--surface) }
+.quick .delete-task:hover { background:var(--danger-bg) }
+.delete-confirmation { display:grid; gap:16px; font-size:14px }
+.delete-confirmation strong { overflow-wrap:anywhere; font-size:16px }
+.delete-confirmation label {
+  display:flex; gap:10px; align-items:flex-start; font-weight:600;
+  cursor:pointer; padding:14px; border-radius:12px; background:var(--canvas);
+}
+.delete-confirmation input { width:17px; height:17px; margin-top:2px; flex:none; accent-color:var(--accent) }
+.delete-confirmation small { display:block; font-size:13px; font-weight:450; margin-top:4px }
+[data-theme=dark] .check { border-color:#8987a2 }
+[data-theme=dark] .check:hover { border-color:var(--accent) }
+[data-theme=dark] .task-title.line-through { color:var(--muted); opacity:1 }
+[data-theme=dark] .meter div { background:linear-gradient(90deg,#9471ff,#c1a8ff) }
+[data-theme=dark] .metrics span + span svg { color:#69d7bf }
+[data-theme=dark] .task-actions .prepare:not(:disabled):hover { background:#cebdff }
+@media (max-width:480px) {
+  .task-actions { gap:3px }
+  .task-tools input { width:100% }
+  .task .meta { flex-wrap:wrap; row-gap:4px }
+  .task .meta>span { padding-left:0; border:0 }
+  .task .meta a { max-width:100% }
+  .task .meta a span { overflow:hidden }
+  .delete-confirmation button { padding-inline:12px }
+}

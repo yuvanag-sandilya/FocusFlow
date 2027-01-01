@@ -12,26 +12,33 @@
   --accent: #6346d9;
   --tint: #efecff;
   --track: #d9d1f8;
+  --danger: #b8203e;
+  --danger-bg: #fff0f2;
   --radius: 21px;
   --gap: clamp(18px, 1.8vw, 28px);
 }
 :root[data-theme=dark] {
   color-scheme: dark;
-  --canvas: #101725;
-  --surface: #192337;
-  --ink: #f0f6ff;
-  --muted: #b0bfd8;
-  --line: #2d3b51;
-  --accent: #bca9ff;
-  --tint: #39345c;
-  --track: #575079;
+  --canvas: #0f0f18;
+  --surface: #1b1b29;
+  --raised: #252538;
+  --ink: #f4f2ff;
+  --muted: #b1b0c9;
+  --line: #343347;
+  --accent: #bba8ff;
+  --tint: #342b56;
+  --track: #494364;
+  --danger: #ff9cad;
+  --danger-bg: #442432;
+  --edge: #49475e;
+  --shadow: 0 8px 28px #03020b26, inset 0 1px #ffffff04;
 }
 body { background: var(--canvas); color: var(--ink); font: 15px/1.45 var(--font-sans); }
 svg { flex: none }
 button, a { display: inline-flex; align-items: center; gap: 9px; cursor: pointer; font-weight: 550; transition: background .18s, color .18s, box-shadow .18s, transform .18s }
 button { justify-content: center }
 button:active { transform: scale(.97) }
-button:disabled { cursor: default; opacity: .4 }
+button:disabled { cursor: default; opacity: .55 }
 :focus-visible, .subject-picker:focus-within { outline: 3px solid var(--accent); outline-offset: 3px }
 .primary, .soft { border-radius: 12px; padding: 0 18px; min-height: 44px; font-weight: 620; font-size: 14px }
 .primary { background: #6748df; color: white; box-shadow: 0 3px 6px #1651c519 }
@@ -52,14 +59,26 @@ p, small { color: var(--muted); overflow-wrap: anywhere }
 aside.sidebar { position:fixed; inset:0 auto 0 0; z-index:5; border-right:1px solid var(--line) }
 .brand { flex:none; font-weight:770; letter-spacing:-.055em; font-size:22px; gap:8px; margin:0 21px 31px; white-space:nowrap; overflow:hidden }
 .brand img { flex:none }
-.rail-toggle { position:absolute; right:-15px; top:32px; width:30px; height:30px; color:white; background:#6748df; border-radius:50%; box-shadow:0 3px 10px #482aa437 }
-.rail-toggle:hover { background:#5033c3; transform:scale(1.08) }
-.rail-toggle svg,.subject-toggle svg { transition:transform var(--slide) }
-.rail-toggle[aria-expanded=false] svg,.subject-toggle[aria-expanded=true] svg { transform:rotate(180deg) }
+aside.sidebar .brand { margin-inline:16px 53px; transition:opacity .18s }
+.rail-toggle {
+  position:absolute; z-index:1; right:12px; top:28px; width:37px; height:37px;
+  color:var(--accent); background:var(--tint); border-radius:11px;
+  transition:right var(--slide),box-shadow .2s,transform .18s
+}
+.rail-toggle:hover { box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 14%,transparent) }
+.rail-toggle :is(.panel-bar,.panel-arrow) {
+  transform-origin:center; transform-box:fill-box; transition:transform .34s cubic-bezier(.25,.9,.33,1.1)
+}
+.rail-toggle[aria-expanded=false] { right:21px }
+.rail-toggle[aria-expanded=false] .panel-bar { transform:translateX(-1px) scaleX(.38) }
+.rail-toggle[aria-expanded=false] .panel-arrow { transform:scaleX(-1) }
+.subject-toggle svg { transition:transform var(--slide) }
+.subject-toggle[aria-expanded=true] svg { transform:rotate(180deg) }
 .sidebar nav { flex:1; min-height:0; overflow:auto; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:var(--line) transparent }
 .sidebar footer { flex:none; padding:9px 14px 0; overflow:hidden }
 .sidebar nav,.sidebar footer { padding-inline:14px }
 .sidebar a { display:flex; gap:13px; color:var(--muted); padding:13px 14px; border-radius:12px; margin:4px 0; font-size:15px; white-space:nowrap; overflow:hidden }
+.sidebar a:not(.profile,.shortcut) { min-height:48px }
 .sidebar a svg { width:21px; height:21px; stroke-width:1.8; transition:transform .22s }
 .sidebar a:hover svg { transform:translateY(-1px) scale(1.07) }
 .sidebar .tone,.sidebar footer svg { fill:currentColor; fill-opacity:.19 }
@@ -77,10 +96,10 @@ aside.sidebar { position:fixed; inset:0 auto 0 0; z-index:5; border-right:1px so
 .sidebar .shortcut:focus-visible { outline-offset:-3px }
 .toast { position:fixed; bottom:24px; left:50%; translate:-50%; z-index:15; display:flex; gap:24px; white-space:nowrap; padding:14px 20px; background:var(--ink); color:var(--surface); border-radius:14px; box-shadow:0 8px 27px #15132626 }
 .toast button { text-decoration:underline }
-button:disabled { opacity:.55 }
+
 .sidebar .shortcut { padding: 11px 12px 11px 20px; font-size: 14px; gap: 18px; color: color-mix(in srgb, var(--ink) 80%, var(--muted)); font-weight: 510 }
 .sidebar .profile { margin: 14px 0 0; border-top: 1px solid var(--line); border-radius: 0; padding: 21px 10px 2px; color: var(--ink); font-size: 14px; font-weight: 650; gap: 12px }
-.profile b { display: grid; place-items: center; flex: none; width: 39px; height: 39px; background: var(--tint); border-radius: 50%; color: var(--accent) }
+.profile b { display: grid; place-items: center; flex: none; width: 40px; height: 40px; background: var(--tint); border-radius: 50%; color: var(--accent) }
 .profile small { margin-top: 2px; font-weight: 480; font-size: 12px }
 main { width: min(100%, 1340px); margin: auto; padding: clamp(26px, 2.7vw, 46px) clamp(25px, 3.6vw, 62px) 36px }
 header { display: flex; align-items: center; gap: 14px; margin-bottom: 27px }
@@ -96,16 +115,63 @@ body:has(dialog[open]) { overflow: hidden }
 form { display: grid; gap: 18px; font-weight: 570; font-size: 14px }
 form input, form select { display: block; width: 100%; border-radius: 10px; background: var(--canvas); border: 1px solid var(--line); padding: 12px; margin-top: 6px; font-size: 16px }
 
+.danger { color:var(--danger) }
+.primary.destructive { background:#b92340; color:white }
+.primary.destructive:hover { background:#9d1833 }
+
+[data-theme=dark] {
+  background:var(--canvas);
+  accent-color:var(--accent);
+  scrollbar-color:var(--edge) var(--canvas);
+}
+[data-theme=dark] body {
+  min-height:100dvh;
+  background:radial-gradient(ellipse at 68% -10%,#624bba24,transparent 60%) fixed,var(--canvas);
+}
+[data-theme=dark] .sidebar { background:#151520 }
+[data-theme=dark] .brand img { filter:brightness(1.3) saturate(.85) }
+[data-theme=dark] .nav-highlight {
+  background:linear-gradient(105deg,#413165,#302749);
+  box-shadow:inset 0 0 0 1px #cdb5ff16;
+}
+[data-theme=dark] .sidebar a.active { color:#d1c3ff }
+[data-theme=dark] .sidebar a:not(.active):hover { background:var(--raised) }
+[data-theme=dark] .card {
+  background:linear-gradient(150deg,#ffffff03,transparent 60%),var(--surface);
+  box-shadow:var(--shadow);
+}
+[data-theme=dark] .primary:not(.destructive) {
+  background:linear-gradient(115deg,#7852ed,#6544d7);
+  box-shadow:inset 0 1px #ffffff30,0 4px 16px #20124948;
+}
+[data-theme=dark] .primary:not(.destructive):hover { background:#7653df }
+[data-theme=dark] .theme { color:#e2d9ff; background:var(--raised) }
+[data-theme=dark] .theme:hover { background:var(--tint) }
+[data-theme=dark] :is(.task-tools,.library-tools,.plan-tools) .tabs { background:#12121e; border:1px solid var(--line) }
+[data-theme=dark] .tabs button[aria-pressed=true] { background:var(--tint); color:#ded4ff }
+[data-theme=dark] .tabs button:not([aria-pressed=true]):hover { color:var(--ink) }
+[data-theme=dark] dialog:not(.drawer) {
+  border:1px solid var(--edge);
+  background:linear-gradient(155deg,#242335,var(--surface) 75%);
+  box-shadow:0 22px 100px #0008;
+}
+[data-theme=dark] dialog::backdrop { background:#06050fc2; backdrop-filter:blur(7px) }
+[data-theme=dark] :is(form input,form select,.time-field button,.task-tools input,.library-tools label) {
+  border-color:var(--edge); background:#141420;
+}
+[data-theme=dark] input::placeholder { color:#9997b1; opacity:1 }
+[data-theme=dark] .toast { background:var(--raised); color:var(--ink); border:1px solid var(--edge); box-shadow:0 10px 32px #0006 }
+[data-theme=dark] .toast button { color:var(--accent) }
 @media (min-width: 1001px) {
   .compact { --rail:80px }
   .compact aside :is(span,.subject-toggle,.subject-links,a>.ml-auto) { display:none }
-  .compact aside .brand { margin-inline:20px }
+  .compact aside .brand { opacity:0 }
   .compact aside .profile { padding-inline:6px }
 }
 @media (max-height:500px) {
   .sidebar { padding-block:10px }
   .sidebar .brand { margin-bottom:4px }
-  .rail-toggle { top:14px }
+  .rail-toggle { top:10px }
   .sidebar .profile { margin:0; padding-block:4px }
   .sidebar footer { padding-top:0 }
 }

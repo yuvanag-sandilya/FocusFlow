@@ -1,13 +1,14 @@
-import { useEffect, useState } from 'react'
-import { exampleWorkspace, type Workspace, type Task } from '../data/workspace'
+import { useEffect, useLayoutEffect, useState } from 'react'
+import { exampleWorkspace, restoreWorkspace, type Workspace, type Task } from '../data/workspace'
 import { finish, measure, toggleDistraction, type RecordEntry } from '../features/focus/session'
+import { removeTask } from '../features/tasks/lifecycle'
 
 const key = 'focus-flow.react.v1'
 
 function load(): Workspace {
   try {
     const saved = localStorage.getItem(key)
-    if (saved) return { ...exampleWorkspace(), ...JSON.parse(saved) }
+    if (saved) return restoreWorkspace(JSON.parse(saved))
   } catch { /* Private browsing may block storage. */ }
   return exampleWorkspace()
 }
@@ -41,13 +42,16 @@ export function useWorkspace() {
       localStorage.setItem(key, JSON.stringify(data))
       setStorageError(false)
     } catch { setStorageError(true) }
-    document.documentElement.dataset.theme = data.theme
   }, [data])
+
+  useLayoutEffect(() => {
+    document.documentElement.dataset.theme = data.theme
+  }, [data.theme])
 
   useEffect(() => {
     function sync() { setNow(Date.now()) }
     sync()
-    const id = window.setInterval(sync, session ? 250 : 30000)
+    const id = window.setInterval(sync, session ? 250 : 1000)
     document.addEventListener('visibilitychange', sync)
     return () => {
       clearInterval(id)
@@ -76,6 +80,12 @@ export function useWorkspace() {
     setUndo(done ? task : null)
   }
 
+  function deleteTask(id: string, removeBlocks: boolean) {
+    setData(previous => removeTask(previous,id,removeBlocks))
+    setSelection(current => current.task?.id === id ? {...current, task:undefined} : current)
+    setUndo(current => current?.id === id ? null : current)
+  }
+
   function start(choice = selection) {
     if (session || !data.subjects.some(s => s.id === choice.subjectId)) return
     const time = Date.now()
@@ -99,7 +109,7 @@ export function useWorkspace() {
     update({ session: toggleDistraction(session, time) })
   }
 
-  return { data, update, complete, undo: data.tasks.some(t => t.id === undo?.id) ? undo : null, now, elapsed, start, toggle, end, selection, setSelection,
+  return { data, update, complete, deleteTask, undo: data.tasks.some(t => t.id === undo?.id) ? undo : null, now, elapsed, start, toggle, end, selection, setSelection,
     summary, setSummary, storageError }
 }
 

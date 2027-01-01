@@ -1,8 +1,11 @@
+import { DAY, MAX_BLOCK } from '../../ui/time.ts'
+export { timeOf } from '../../ui/time.ts'
+
 export interface Block {
   id: string
   date: string
-  start: number // minutes since local midnight
-  minutes: number
+  startSeconds: number // seconds since local midnight
+  seconds: number
   taskId?: string
   subjectId: string
   title: string
@@ -10,7 +13,6 @@ export interface Block {
 }
 
 export const pad = (n: number) => String(n).padStart(2, '0')
-export const timeOf = (n: number) => pad(Math.floor(n / 60)) + ':' + pad(n % 60)
 export const dayKey = (d: Date) => [d.getFullYear(), pad(d.getMonth()+1), pad(d.getDate())].join('-')
 export const localDay = (date: string) => new Date(date + 'T12:00:00')
 
@@ -26,12 +28,12 @@ export function week(date: string) {
 }
 
 export function overlaps(a: Block, b: Block) {
-  return a.date === b.date && a.start < b.start + b.minutes && b.start < a.start + a.minutes
+  return a.date === b.date && a.startSeconds < b.startSeconds + b.seconds && b.startSeconds < a.startSeconds + a.seconds
 }
 
 export function validate(blocks: Block[], existing: Block[]) {
   for (const block of blocks) {
-    if (block.start < 0 || block.minutes < 1 || block.start + block.minutes > 1440)
+    if (block.startSeconds < 0 || block.seconds < 1 || block.seconds > MAX_BLOCK || block.startSeconds + block.seconds > DAY)
       return 'Choose a time and length that fit within one day.'
     if (existing.some(item => item.id !== block.id && overlaps(block, item)))
       return 'Another block overlaps on ' + block.date + '. Choose a different time.'
@@ -41,7 +43,7 @@ export function validate(blocks: Block[], existing: Block[]) {
 
 export function upcoming(blocks: Block[], now: Date) {
   const today = dayKey(now)
-  const minutes = now.getHours()*60 + now.getMinutes()
-  return blocks.filter(b => b.date > today || (b.date === today && b.start + b.minutes > minutes))
-    .sort((a,b) => a.date.localeCompare(b.date) || a.start - b.start)
+  const seconds = now.getHours()*3600 + now.getMinutes()*60 + now.getSeconds()
+  return blocks.filter(b => b.date > today || (b.date === today && b.startSeconds + b.seconds > seconds))
+    .sort((a,b) => a.date.localeCompare(b.date) || a.startSeconds - b.startSeconds)
 }
