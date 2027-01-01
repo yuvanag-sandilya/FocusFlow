@@ -1,6 +1,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { shift, week, upcoming, validate, localDay, type Block } from '../src/features/planner/schedule.ts'
+import { blockColor, shift, week, upcoming, validate, localDay, type Block } from '../src/features/planner/schedule.ts'
+import { exampleWorkspace, restoreWorkspace } from '../src/data/workspace.ts'
+import { removeSubject } from '../src/features/subjects/management.ts'
 import { taskGroup } from '../src/features/tasks/lifecycle.ts'
 import { measure, toggleDistraction, finish } from '../src/features/focus/session.ts'
 
@@ -8,6 +10,30 @@ const block: Block = {
   id: 'a', date: '2026-12-30', startSeconds:540 * 60, seconds:50 * 60,
   title:'Linear algebra', subjectId:'math', kind:'Study',
 }
+
+test('study colours follow the subject while other blocks work without one', () => {
+  const {subjects} = exampleWorkspace()
+  assert.equal(blockColor(block,subjects),subjects.find(s=>s.id==='math')!.color)
+  assert.equal(blockColor(block,[{...subjects[1],color:'#123456'}]),'#123456')
+  assert.equal(blockColor({kind:'Fixed event'},[]),'#858890')
+  assert.equal(blockColor({kind:'Break'},[]),'#22ad5c')
+  assert.equal(blockColor({kind:'Other'},[]),'#e29823')
+  assert.ok(validate([{...block,subjectId:undefined}],[]))
+  assert.equal(validate([{...block,subjectId:undefined,kind:'Break'}],[]),'')
+})
+
+test('saved exams and archived deadlines keep their schedules as independent fixed events', () => {
+  const data = exampleWorkspace()
+  const saved = restoreWorkspace({...data,
+    blocks:[{...block,kind:'Exam'}],
+    archivedSubjects:[{subject:data.subjects[0],tasks:[],blocks:[{...block,id:'b',subjectId:'cs',kind:'Deadline'}]}],
+  })
+  const event = {id:block.id, date:block.date, title:block.title, startSeconds:block.startSeconds, seconds:block.seconds, kind:'Fixed event'}
+  assert.deepEqual(saved.blocks,[event])
+  assert.deepEqual(saved.archivedSubjects[0].blocks,[{...event,id:'b'}])
+  assert.deepEqual(removeSubject(saved,'math','archive').blocks,[event])
+  assert.deepEqual(restoreWorkspace(saved),saved)
+})
 
 test('weeks and repeats cross month and year boundaries in local time', () => {
   assert.equal(week(block.date)[0],'2026-12-28')

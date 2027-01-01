@@ -1,6 +1,6 @@
 import { DeleteTask } from '../tasks/DeleteTask'
 import { duration } from '../../ui/time'
-import { dayKey, timeOf, upcoming } from '../planner/schedule'
+import { blockColor, dayKey, timeOf, upcoming } from '../planner/schedule'
 import { ArrowRight, CalendarDays, CircleCheckBig, Pencil, Target, Timer } from 'lucide-react'
 import { Link } from 'react-router'
 import type { Controller } from '../../app/useWorkspace'
@@ -46,9 +46,9 @@ export function Agenda({app}: {app: Controller}) {
     </div>}
     {next.map(item => {
       const task = data.tasks.find(t => t.id === item.taskId)
-      return <div key={item.id} className="event">
+      return <div key={item.id + item.date} className="event">
         <span>{item.date !== dayKey(date) && <small className="block">{item.date.slice(5)}</small>}{timeOf(item.startSeconds)}</span>
-        <i style={{background: data.subjects.find(s => s.id === item.subjectId)?.color}} />
+        <i style={{background: blockColor(item, data.subjects)}} title={item.kind}/>
         <span className="truncate" style={{width:'auto',flex:1,color:'inherit'}}>{item.title}</span>
         {task && <DeleteTask app={app} task={task}/>}
       </div>

@@ -18,6 +18,11 @@ const pages = [
   { label: 'Planner', path: '/planner', glyph: <>
     <rect className="tone" x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M4 10h16M8 15h3"/>
   </> },
+  { label: 'Analytics', path: '/analytics', glyph: <>
+    <rect className="tone" x="3" y="12" width="4" height="9" rx="1.3"/>
+    <rect x="10" y="3" width="4" height="18" rx="1.3"/>
+    <rect className="tone" x="17" y="8" width="4" height="13" rx="1.3"/>
+  </> },
   { label: 'My subjects', path: '/subjects', glyph: <>
     <path className="tone" d="M3 3h5v18H3zM10 5h4v16h-4z"/><path d="m15 5 4-1 4 16-4 1zM4 8h3"/>
   </> },

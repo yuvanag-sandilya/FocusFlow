@@ -27,7 +27,7 @@ export function removeSubject(data: Workspace, id: string, action: 'archive'|'de
   if (!subject || inSession(data,subject)) throw Error('Finish the current focus session first.')
   const subjects = data.subjects.filter(s => s.id !== id)
   if (moveTo && !subjects.some(s => s.id === moveTo)) throw Error('Choose another subject.')
-  function remaining<T extends {subjectId: string}>(items:T[]) {
+  function remaining<T extends {subjectId?: string}>(items:T[]) {
     return moveTo ? items.map(t => t.subjectId === id ? {...t,subjectId:moveTo} : t)
       : items.filter(t => t.subjectId !== id)
   }

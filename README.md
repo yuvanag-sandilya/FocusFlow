@@ -25,7 +25,15 @@ Start from the dashboard to open the dedicated timer, or prepare a task by selec
 
 Finishing a session saves focused time and each interruption. Completing a task is a separate choice. Completed tasks appear in their own tab and move to Archived after 30 local calendar days. Undo or restore to return them to Active.
 
-In Planner, drag an unscheduled task to the timeline or select it to enter a date and time. Click a saved block to edit, remove or start it. The bottom grip adjusts its length. Blocks stay within one day and cannot overlap. Daily and weekly repeats create four independently editable occurrences. Planned minutes count study blocks only. Focused and distracted minutes in the planner come from finished sessions for the selected period.
+In Planner, choose **Study** to use a subject’s colour and optionally link a task. Drag an unscheduled task to the timeline or select it to enter a date and time. **Fixed events** such as classes are grey, **Break** is green and **Other** is amber. These three types work without a subject. Saved exams and deadlines convert to fixed events.
+
+Click a saved block to edit or remove it. Study blocks can also start a focus session and count toward planned study time. Focused and distracted minutes come from finished sessions for the selected period.
+
+Choose **Every day** or **Pick days** to repeat a block. The first occurrence falls on or after the selected date. Repeats continue indefinitely unless you set an inclusive end date. To stop a series, open its first unwanted occurrence, select **This and future dates** and remove it. Earlier occurrences stay on the calendar. Blocks created by the old four-copy repeat option remain independent.
+
+Drag a block to move it or drag its bottom grip to resize it. The preview shows the new start and end times in five-minute steps, inside the block or beside it when space is tight. Press Escape to cancel. Blocks stay within one day and cannot overlap. Drag back to **Unscheduled** or choose **Move to Unscheduled** in the editor to keep a block for later. Dragging, resizing or unscheduling a repeating block affects only that date.
+
+Drag items within **Unscheduled** to change their order. The line shows where an item will land. You can also choose **Reorder**, use the arrows, then choose **Done**. This order is saved locally and leaves **My Tasks** unchanged.
 
 ## Deleting tasks
 

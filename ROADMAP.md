@@ -36,10 +36,15 @@
 - [x] Confirm task deletion across workspace views, including completed and archived tasks.
 - [x] Preserve running timers and session records and let users decide whether to keep scheduled blocks.
 
+## Analytics
+
+- [x] Compare focus time, interruptions, planner blocks and subjects over local date ranges.
+- [x] Split overnight time across dates in Analytics and open saved sessions from searchable history.
+- [ ] Connect score trends when Focus Flow supports scores and their aggregation.
+
 ## Later workspace iterations
 
 - [ ] Expand subject details and task editing beyond creation and completion.
-- [ ] Add per-subject comparisons, timelines and weekly trends.
-- [ ] Review cross-midnight session allocation and multi-tab storage behavior.
+- [ ] Review cross-midnight allocation on Dashboard and Planner and multi-tab storage behavior.
 
 Community and backend work remain deferred.

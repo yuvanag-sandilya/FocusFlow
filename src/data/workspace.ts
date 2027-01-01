@@ -27,6 +27,7 @@ export interface Workspace {
   environment: 'twilight' | 'studio' | 'lake'
   duration: number
   blocks: Block[]
+  backlogOrder: string[]
   sampleDate: string
   session: Session | null
   history: RecordEntry[]
@@ -57,6 +58,7 @@ export function exampleWorkspace(): Workspace {
     environment: 'twilight',
     duration: 3000,
     blocks: [],
+    backlogOrder: [],
     sampleDate: new Date().toDateString(),
     session: null,
     history: [],
@@ -64,7 +66,12 @@ export function exampleWorkspace(): Workspace {
 }
 
 type LegacyTask = Omit<Task, 'seconds'> & { minutes: number }
-type LegacyBlock = Omit<Block, 'startSeconds' | 'seconds'> & { start: number; minutes: number }
+type SavedBlock = Omit<Block, 'kind'> & { kind: Block['kind'] | 'Exam' | 'Deadline' }
+type SavedWorkspace = Omit<Workspace, 'blocks' | 'archivedSubjects'> & {
+  blocks: SavedBlock[]
+  archivedSubjects: { subject: Subject; tasks: Task[]; blocks: SavedBlock[] }[]
+}
+type LegacyBlock = Omit<SavedBlock, 'startSeconds' | 'seconds'> & { start: number; minutes: number }
 type LegacyItems = { tasks: LegacyTask[]; blocks: LegacyBlock[] }
 type LegacyWorkspace = Omit<Workspace, 'tasks' | 'blocks' | 'archivedSubjects' | 'dailySeconds'> & LegacyItems & {
   dailyMinutes: number
@@ -79,14 +86,27 @@ function convertMinutes(items: LegacyItems) {
   }
 }
 
+function restoreBlock({kind, subjectId, taskId, ...block}: SavedBlock): Block {
+  if (kind === 'Study') return {...block, kind, subjectId, taskId}
+  return {...block, kind: kind === 'Exam' || kind === 'Deadline' ? 'Fixed event' : kind}
+}
+
 // Only the old task, plan and daily goal fields used minutes. Session logs already use ms.
-export function restoreWorkspace(saved: Workspace | LegacyWorkspace): Workspace {
-  if ('dailySeconds' in saved) return {...exampleWorkspace(),...saved}
+function convertWorkspace(saved: LegacyWorkspace): SavedWorkspace {
   const {dailyMinutes,archivedSubjects,...rest} = saved
   return {
     ...exampleWorkspace(), ...rest, dailySeconds:dailyMinutes * 60, ...convertMinutes(saved),
     archivedSubjects: (archivedSubjects ?? []).map(folder => ({
       subject:folder.subject,...convertMinutes(folder),
     })),
+  }
+}
+
+export function restoreWorkspace(saved: SavedWorkspace | LegacyWorkspace): Workspace {
+  const data = {...exampleWorkspace(), ...('dailySeconds' in saved ? saved : convertWorkspace(saved))}
+  return {
+    ...data,
+    blocks:data.blocks.map(restoreBlock),
+    archivedSubjects:data.archivedSubjects.map(folder => ({...folder, blocks:folder.blocks.map(restoreBlock)})),
   }
 }

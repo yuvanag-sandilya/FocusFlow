@@ -2,7 +2,7 @@ import { hms } from '../ui/time'
 import { Subjects, SubjectDetail } from '../features/subjects/Subjects'
 import { SubjectEditor } from '../features/subjects/SubjectEditor'
 import { Planner } from '../features/planner/Planner'
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { matchPath, Navigate, Route, Routes, useLocation } from 'react-router'
 import { Menu, Moon, MoonStar, Plus, Sun } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
@@ -12,8 +12,12 @@ import { useWorkspace } from './useWorkspace'
 import { FocusPanel } from '../features/focus/FocusPanel'
 import { TaskList } from '../features/tasks/TaskList'
 import { Agenda, Progress } from '../features/dashboard/Overview'
+import { dayKey } from '../features/planner/schedule'
+
+const Analytics = lazy(() => import('../features/analytics/AnalyticsPage'))
 
 const titles: Record<string, string> = {
+  '/analytics': 'Analytics',
   '/subjects': 'My subjects', '/tasks': 'My tasks', '/planner': 'Planner', '/settings': 'Settings', '/focus': 'Focus timer',
 }
 
@@ -54,7 +58,8 @@ export function App() {
             {dark ? <MoonStar className="sun" size={28} style={{color:'var(--accent)'}} /> :
               <Sun className="sun" size={29} fill="#ffca4b" strokeWidth={2.3} />}
           </> : subject?.name ?? titles[pathname]}</h1>
-          <p>{library ? data.subjects.length + ' active · ' + data.archivedSubjects.length + ' archived' : date.toLocaleDateString('en-US', {weekday: 'long', month: 'long', day: 'numeric', year: 'numeric'})}</p>
+          <p>{pathname === '/analytics' ? 'Explore your focus, distractions and study progress.'
+            : library ? data.subjects.length + ' active · ' + data.archivedSubjects.length + ' archived' : date.toLocaleDateString('en-US', {weekday: 'long', month: 'long', day: 'numeric', year: 'numeric'})}</p>
         </div>
         <button className="icon theme ml-auto" onClick={toggleTheme}
           aria-label={dark ? 'Use light theme' : 'Use dark theme'}>{dark ? <Sun /> : <Moon />}</button>
@@ -78,7 +83,10 @@ export function App() {
           <Route path="/subjects" element={<Subjects app={app} creating={creating} close={()=>setCreating(false)} create={newSubject}/>} />
           <Route path="/subjects/:id" element={subject
             ? <SubjectDetail app={app} subject={subject} add={add} /> : <Navigate replace to="/subjects" />} />
-          <Route path="/planner" element={data.subjects.length ? <Planner app={app} /> : <Navigate replace to="/subjects"/>} />
+          <Route path="/planner" element={<Planner app={app} />} />
+          <Route path="/analytics" element={<Suspense fallback={<p role="status">Loading analytics…</p>}>
+            <Analytics data={data} today={dayKey(date)} openSession={app.setSummary}/>
+          </Suspense>} />
           <Route path="/settings" element={<section className="card max-w-lg">
             <form onSubmit={e => {
               e.preventDefault()
